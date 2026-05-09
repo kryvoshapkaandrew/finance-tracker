@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Login — Finance Tracker{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-logo">₴</div>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-sub">Track your finances smarter</p>
+        {% if error %}<div class="alert-error">{{ error }}</div>{% endif %}
+        <form method="POST" action="/auth/login" class="auth-form">
+            <div class="field">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="your_username" required autofocus>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary">Sign In</button>
+        </form>
+        <p class="auth-switch">No account? <a href="/auth/register">Register</a></p>
+    </div>
+    <div class="auth-deco">
+        <div class="deco-card">
+            <span class="deco-label">Balance</span>
+            <span class="deco-amount">+$4,280</span>
+        </div>
+        <div class="deco-card deco-card-2">
+            <span class="deco-label">This month</span>
+            <span class="deco-amount expense">-$1,240</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

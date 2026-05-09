@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Budgets — Finance Tracker{% endblock %}
+{% block content %}
+<div class="app">
+    {% include "partials/sidebar.html" %}
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h2 class="page-title">Budgets</h2>
+                <p class="page-sub">{{ current_month }}</p>
+            </div>
+            <button class="btn-add" onclick="openModal('budgetModal')">+ New Budget</button>
+        </header>
+
+        {% if budget_data %}
+        <div class="budgets-grid">
+            {% for b in budget_data %}
+            <div class="budget-card {% if b.over %}budget-over{% endif %}">
+                <div class="budget-top">
+                    <span class="budget-icon">{{ b.icon }}</span>
+                    <div class="budget-info">
+                        <span class="budget-name">{{ b.name }}</span>
+                        <span class="budget-cat">{{ b.icon }}</span>
+                    </div>
+                    <form method="POST" action="/budgets/{{ b.id }}/delete" onsubmit="return confirm('Delete budget?')">
+                        <button type="submit" class="icon-btn">🗑️</button>
+                    </form>
+                </div>
+                <div class="budget-amounts">
+                    <span class="budget-spent">${{ "%.2f"|format(b.spent) }} spent</span>
+                    <span class="budget-limit">of ${{ "%.2f"|format(b.limit) }}</span>
+                </div>
+                <div class="budget-bar-bg">
+                    <div class="budget-bar {% if b.over %}bar-over{% endif %}"
+                         style="width: {{ b.pct }}%; background: {{ b.color }}"></div>
+                </div>
+                <div class="budget-footer">
+                    <span class="budget-pct">{{ b.pct }}%</span>
+                    {% if b.over %}
+                    <span class="budget-status over">Over by ${{ "%.2f"|format(b.spent - b.limit) }}</span>
+                    {% else %}
+                    <span class="budget-status ok">${{ "%.2f"|format(b.remaining) }} left</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="panel">
+            <div class="empty-state">No budgets set for this month. Create one!</div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<!-- BUDGET MODAL -->
+<div class="modal-overlay" id="budgetModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>New Budget</h3>
+            <button class="modal-close" onclick="closeModal('budgetModal')">✕</button>
+        </div>
+        <form method="POST" action="/budgets/add" class="modal-form">
+            <div class="field">
+                <label>Budget Name</label>
+                <input type="text" name="name" placeholder="e.g. Food Budget" required>
+            </div>
+            <div class="field">
+                <label>Category</label>
+                <select name="category_id" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label>Monthly Limit ($)</label>
+                <input type="number" name="limit_amount" placeholder="500" step="0.01" min="0.01" required>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('budgetModal')">Cancel</button>
+                <button type="submit" class="btn-primary">Create Budget</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

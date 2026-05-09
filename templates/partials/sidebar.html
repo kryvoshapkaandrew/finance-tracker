@@ -1,0 +1,12 @@
+<aside class="sidebar">
+    <div class="sidebar-logo">₴</div>
+    <nav class="sidebar-nav">
+        <a href="/" class="nav-item {% if request.url.path == '/' %}active{% endif %}">📊 Dashboard</a>
+        <a href="/transactions" class="nav-item {% if request.url.path == '/transactions' %}active{% endif %}">💸 Transactions</a>
+        <a href="/budgets" class="nav-item {% if request.url.path == '/budgets' %}active{% endif %}">🎯 Budgets</a>
+    </nav>
+    <div class="sidebar-user">
+        <span class="user-name">{{ user.username }}</span>
+        <a href="/auth/logout" class="logout-btn">Logout</a>
+    </div>
+</aside>

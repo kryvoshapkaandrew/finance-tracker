@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Transactions — Finance Tracker{% endblock %}
+{% block content %}
+<div class="app">
+    {% include "partials/sidebar.html" %}
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h2 class="page-title">Transactions</h2>
+                <p class="page-sub">All your transactions</p>
+            </div>
+            <button class="btn-add" onclick="openModal('addModal')">+ Add Transaction</button>
+        </header>
+
+        <!-- FILTERS -->
+        <form method="GET" action="/transactions" class="filters">
+            <select name="type" onchange="this.form.submit()" class="filter-select">
+                <option value="">All types</option>
+                <option value="income" {% if selected_type == 'income' %}selected{% endif %}>📈 Income</option>
+                <option value="expense" {% if selected_type == 'expense' %}selected{% endif %}>📉 Expense</option>
+            </select>
+            <select name="category_id" onchange="this.form.submit()" class="filter-select">
+                <option value="">All categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id|string %}selected{% endif %}>
+                    {{ cat.icon }} {{ cat.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <!-- TRANSACTIONS LIST -->
+        <div class="panel">
+            {% if transactions %}
+            <div class="tx-list tx-list-full">
+                {% for t in transactions %}
+                <div class="tx-item">
+                    <div class="tx-icon" style="background: {{ t.category.color + '22' if t.category else '#7c6aff22' }}">
+                        {{ t.category.icon if t.category else '💰' }}
+                    </div>
+                    <div class="tx-info">
+                        <span class="tx-desc">{{ t.description or (t.category.name if t.category else 'Transaction') }}</span>
+                        <span class="tx-date">{{ t.date.strftime('%d %b %Y') }} · {{ t.category.name if t.category else '—' }}</span>
+                    </div>
+                    <span class="tx-amount {{ 'positive' if t.type.value == 'income' else 'negative' }}">
+                        {{ '+' if t.type.value == 'income' else '-' }}${{ "%.2f"|format(t.amount) }}
+                    </span>
+                    <form method="POST" action="/transactions/{{ t.id }}/delete" onsubmit="return confirm('Delete?')">
+                        <button type="submit" class="icon-btn">🗑️</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">No transactions found.</div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+
+{% include "partials/add_modal.html" %}
+{% endblock %}

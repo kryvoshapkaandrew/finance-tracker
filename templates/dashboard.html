@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Finance Tracker{% endblock %}
+{% block content %}
+<div class="app">
+    {% include "partials/sidebar.html" %}
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h2 class="page-title">Dashboard</h2>
+                <p class="page-sub">{{ current_month }}</p>
+            </div>
+            <button class="btn-add" onclick="openModal('addModal')">+ Add Transaction</button>
+        </header>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card stat-balance">
+                <span class="stat-label">Balance</span>
+                <span class="stat-value {% if balance >= 0 %}positive{% else %}negative{% endif %}">
+                    {{ '+' if balance >= 0 else '' }}${{ "%.2f"|format(balance) }}
+                </span>
+            </div>
+            <div class="stat-card stat-income">
+                <span class="stat-label">Income</span>
+                <span class="stat-value positive">+${{ "%.2f"|format(total_income) }}</span>
+            </div>
+            <div class="stat-card stat-expense">
+                <span class="stat-label">Expenses</span>
+                <span class="stat-value negative">-${{ "%.2f"|format(total_expense) }}</span>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <!-- RECENT TRANSACTIONS -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Recent Transactions</h3>
+                    <a href="/transactions" class="panel-link">View all →</a>
+                </div>
+                {% if transactions %}
+                <div class="tx-list">
+                    {% for t in transactions %}
+                    <div class="tx-item">
+                        <div class="tx-icon" style="background: {{ t.category.color + '22' if t.category else '#7c6aff22' }}">
+                            {{ t.category.icon if t.category else '💰' }}
+                        </div>
+                        <div class="tx-info">
+                            <span class="tx-desc">{{ t.description or t.category.name if t.category else 'Transaction' }}</span>
+                            <span class="tx-date">{{ t.date.strftime('%d %b') }}</span>
+                        </div>
+                        <span class="tx-amount {{ 'positive' if t.type.value == 'income' else 'negative' }}">
+                            {{ '+' if t.type.value == 'income' else '-' }}${{ "%.2f"|format(t.amount) }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">No transactions yet. Add your first one!</div>
+                {% endif %}
+            </div>
+
+            <!-- SPENDING BY CATEGORY -->
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Spending by Category</h3>
+                </div>
+                {% if cat_spending %}
+                <div class="cat-list">
+                    {% set max_spend = cat_spending[0].amount %}
+                    {% for c in cat_spending %}
+                    <div class="cat-item">
+                        <div class="cat-top">
+                            <span>{{ c.icon }} {{ c.name }}</span>
+                            <span class="cat-amount">${{ "%.2f"|format(c.amount) }}</span>
+                        </div>
+                        <div class="cat-bar-bg">
+                            <div class="cat-bar" style="width: {{ (c.amount / max_spend * 100)|round }}%; background: {{ c.color }}"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">No expenses this month yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+
+{% include "partials/add_modal.html" %}
+{% endblock %}
